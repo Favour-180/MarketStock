@@ -1,0 +1,32 @@
+@base = http://localhost:3000/api
+@token = paste-token-from-login-here
+
+### Cash sale (should succeed with 201)
+POST {{base}}/sales
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "items": [{ "productId": 2, "quantity": 2 }], "paymentMethod": "cash" }
+
+### Credit sale (should succeed with 201 and add to the customer's balance)
+POST {{base}}/sales
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "items": [{ "productId": 2, "quantity": 2 }], "paymentMethod": "credit",
+  "customer": { "name": "Pa Ebai", "phone": "677000000" } }
+
+### Too much stock (should fail with 409)
+POST {{base}}/sales
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "items": [{ "productId": 4, "quantity": 500 }], "paymentMethod": "cash" }
+
+### Credit book
+GET {{base}}/customers
+Authorization: Bearer {{token}}
+
+### Daily report (owner only)
+GET {{base}}/reports/daily
+Authorization: Bearer {{token}}
